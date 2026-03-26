@@ -1,0 +1,79 @@
+services:
+
+  # ─── Base de datos ──────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-rukapp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rukapp}
+      POSTGRES_DB: rukapp_development
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-rukapp} -d rukapp_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─── API Rails ──────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ./rukapp-api
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    volumes:
+      # Código fuente montado en vivo para hot reload
+      - ./rukapp-api:/app
+      # Las gems se persisten en un volumen nombrado.
+      # Esto evita reinstalar todo en cada "docker compose up".
+      - api_gems:/usr/local/bundle
+      # tmp/pids necesita ser escribible (el entrypoint elimina server.pid)
+      - api_tmp:/app/tmp
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_USERNAME: ${DB_USERNAME:-rukapp}
+      DB_PASSWORD: ${DB_PASSWORD:-rukapp}
+      DEVISE_JWT_SECRET_KEY: ${DEVISE_JWT_SECRET_KEY:-dev_jwt_secret_insecure_change_me}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dev_secret_key_base_insecure_change_me}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ─── Frontend React ─────────────────────────────────────────────────────────
+  web:
+    build:
+      context: ./rukapp-web
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    volumes:
+      # Código fuente montado en vivo para hot reload
+      - ./rukapp-web:/app
+      # node_modules en volumen nombrado separado para evitar conflictos
+      # entre los binarios del host y los del contenedor (Linux vs macOS).
+      - web_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      # VITE_API_URL apunta a localhost porque lo usa el browser,
+      # no el contenedor. El browser accede desde fuera de Docker.
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api/v1}
+    depends_on:
+      - api
+
+# ─── Volúmenes nombrados ─────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+  api_gems:
+    driver: local
+  api_tmp:
+    driver: local
+  web_node_modules:
+    driver: local

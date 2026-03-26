@@ -1,0 +1,18 @@
+#!/bin/bash -e
+
+# Eliminar el PID file que Rails deja al cerrarse.
+# Sin esto, si el contenedor se reinicia sin hacer stop limpio,
+# Rails se niega a arrancar porque cree que ya hay un proceso corriendo.
+if [ -f tmp/pids/server.pid ]; then
+  rm -f tmp/pids/server.pid
+fi
+
+# Cuando arranca el servidor, asegurar que la BD existe y las migraciones están al día.
+# "db:prepare" hace db:create si no existe, luego db:migrate.
+if [ "${1}" == "bundle" ] && [ "${2}" == "exec" ] && [ "${3}" == "rails" ] && [ "${4}" == "server" ]; then
+  echo "▶ Preparando base de datos..."
+  bundle exec rails db:prepare
+  echo "✓ Base de datos lista."
+fi
+
+exec "${@}"

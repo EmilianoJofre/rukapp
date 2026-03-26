@@ -1,0 +1,32 @@
+source "https://rubygems.org"
+
+ruby "3.3.7"
+
+gem "rails", "~> 7.1.6"
+gem "pg", "~> 1.1"
+gem "puma", ">= 5.0"
+gem "bootsnap", require: false
+gem "tzinfo-data", platforms: %i[ mswin mswin64 mingw x64_mingw jruby ]
+
+# CORS
+gem "rack-cors"
+
+# Auth
+gem "devise"
+gem "devise-jwt"
+
+# Serialización
+gem "jsonapi-serializer"
+
+# Imágenes
+gem "image_processing", "~> 1.2"
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri mswin mswin64 mingw x64_mingw ]
+  gem "factory_bot_rails"
+  gem "faker"
+end
+
+group :development do
+  gem "annotate"
+end

@@ -1,0 +1,38 @@
+# Git
+/.git/
+/.github/
+
+# Bundler (las gems van en un volumen nombrado, no se copian del host)
+/.bundle
+/vendor/bundle
+
+# Variables de entorno (nunca al contenedor)
+/.env
+/.env.local
+/.env*.local
+
+# Credenciales de Rails
+/config/master.key
+/config/credentials/*.key
+
+# Logs y temporales
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids
+!/tmp/pids/.keep
+
+# Storage local (archivos subidos en dev)
+/storage/*
+!/storage/.keep
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# README y docs (opcional, reduce tamaño de contexto)
+README.md

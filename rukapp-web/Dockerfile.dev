@@ -1,0 +1,17 @@
+# ─── Desarrollo local — rukapp-web ───────────────────────────────────────────
+# NO usar esta imagen en producción. Para producción hacer build estático.
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Instalar dependencias antes de copiar el código fuente.
+# El volumen "web_node_modules" monta sobre /app/node_modules para persistir.
+COPY package.json package-lock.json ./
+RUN npm ci --prefer-offline
+
+# El código fuente se monta como volumen en compose.
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]

@@ -1,0 +1,21 @@
+# Git
+/.git/
+/.github/
+
+# Dependencias (van en un volumen nombrado, no se copian del host)
+/node_modules
+
+# Build output
+/dist
+
+# Variables de entorno locales
+/.env
+/.env.local
+/.env*.local
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
